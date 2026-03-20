@@ -1,0 +1,47 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>Sign Up | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}" />
+</head>
+<body class="auth">
+  <img class="auth-bg-image" src="{{ url_for('static', filename='images/Background.jpg') }}" alt="" aria-hidden="true">
+  <div class="form-box signup-form">
+    <h2>Sign Up</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <ul class="flashes">
+      {% for category, message in messages %}
+      <li class="{{ category }}"><span class="flash-message">{{ message }}</span><button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+    <form method="POST" action="{{ url_for('signup') }}">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="text" name="contact" placeholder="Contact" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="text" name="address" placeholder="Address" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Sign Up</button>
+    </form>
+    <p>Already have an account? <a href="{{ url_for('signin') }}">Sign In</a></p>
+  </div>
+
+  <footer class="down">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+
+
+
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>Delivery History | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='orderUpdate.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+    <nav class="main-navigation" id="nav-menu">
+      <a href="{{ url_for('driver') }}" title="Dashboard" aria-label="Dashboard"><i class="fas fa-truck"></i></a>
+      <a href="{{ url_for('driver_orders') }}" title="Assigned Orders" aria-label="Assigned Orders"><i class="fas fa-box"></i></a>
+      <a href="{{ url_for('driver_history') }}" class="active" title="Delivery History" aria-label="Delivery History"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('logout') }}" title="Sign Out" aria-label="Sign Out"><i class="fas fa-sign-out-alt"></i></a>
+    </nav>
+  </header>
+
+  <main class="order-container">
+    {% if grouped_orders %}
+      <h2>Delivery History</h2>
+      {% for order_id, order in grouped_orders.items() %}
+        <div class="order-card">
+          <div class="order-header">
+            <h3>Order #{{ order_id }} for {{ order['summary']['user_name'] }}</h3>
+            <p class="order-meta">Contact: {{ order['summary']['user_contact'] }} • Payment: {{ order['summary']['payment_method'] }}</p>
+          </div>
+          <p><strong>Address:</strong> {{ order['summary']['user_address'] }}</p>
+          {% if order['summary']['status_updated_at'] %}
+          <p><strong>Delivered On:</strong> {{ order['summary']['status_updated_at'].strftime('%B %d, %Y %I:%M %p') }}</p>
+          {% endif %}
+          <h4>Items</h4>
+          <ul class="order-list">
+            {% for item in order['items'] %}
+            <li>
+              <span class="order-item-cell">
+                <img src="{{ url_for('static', filename='images/' + (item['image_url'] or 'default.jpg')) }}" alt="{{ item['gadget_name'] }}" class="order-item-image">
+                <span class="item-left">{{ item['gadget_name'] }} (x{{ item['quantity'] }})</span>
+              </span>
+              <span class="item-right">₱{{ "%.2f"|format(item['total']) }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="order-total"><strong>Total:</strong> ₱{{ "%.2f"|format(order['summary']['total_price']) }}</p>
+          <p><strong>Status:</strong> Delivered</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <h2>No delivery history.</h2>
+    {% endif %}
+  </main>
+</body>
+</html>
+
+
+
+
+
+

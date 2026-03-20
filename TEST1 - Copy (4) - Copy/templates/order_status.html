@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>Order Status | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='orderUpdate.css') }}" />
+</head>
+<body>
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+    <nav class="main-navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('shop') }}">Shop</a>
+      <a href="{{ url_for('orderhistory') }}">Order History</a>
+      <a href="{{ url_for('profile') }}">Profile</a>
+      <a href="{{ url_for('logout') }}">Sign Out</a>
+    </nav>
+  </header>
+
+  <main class="order-container">
+    <h2>Order Status</h2>
+    <div class="order-card">
+      <div class="order-header">
+        <h3>Order #{{ order_id }}</h3>
+        <p class="order-meta">Status: {{ items[0].status or 'Pending' }}</p>
+      </div>
+      <p><strong>Name:</strong> {{ items[0].user_name }}</p>
+      <p><strong>Contact:</strong> {{ items[0].user_contact }}</p>
+      <p><strong>Address:</strong> {{ items[0].user_address }}</p>
+      <p><strong>Payment Method:</strong> {{ items[0].payment_method }}</p>
+
+      <h4>Items</h4>
+      <ul class="order-list">
+        {% for item in items %}
+        <li>
+          <span class="item-left">{{ item.gadget_name }} (x{{ item.quantity }})</span>
+          <span class="item-right">₱{{ "%.2f"|format(item.total_price) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <p class="order-total"><strong>Total:</strong> ₱{{ "%.2f"|format(items | sum(attribute='total_price')) }}</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+
+
+
+
+
+

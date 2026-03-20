@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>Admin Manage User | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin_manage_user.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+    <nav class="main-navigation" id="nav-menu">
+      <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i></a>
+      <a href="{{ url_for('admin_user') }}" class="active"><i class="fas fa-user"></i></a>
+      <a href="{{ url_for('admin_menu') }}"><i class="fas fa-store"></i></a>
+      <a href="{{ url_for('admin_orders') }}"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-line"></i></a>
+      <a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    </nav>
+  </header>
+
+  <section class="welcome-section">
+    <img class="welcome-bg-image" src="{{ url_for('static', filename='images/Background.jpg') }}" alt="" aria-hidden="true">
+    <div class="welcome-text">
+      <h1>Admin Users</h1>
+      <p>Review accounts, adjust permissions, and keep access organized from one place.</p>
+    </div>
+  </section>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+    <li class="{{ category }}">{{ message }}<button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endwith %}
+
+  <section class="featured-dishes">
+    <div class="admin-users-shell">
+      <div class="admin-users-intro">
+        <h2>Account Directory</h2>
+        <p>Use the directory below to track everyone in the system, update their role assignments, and create new accounts without leaving the admin workspace.</p>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span><i class="fas fa-users"></i></span>
+          <h3>Total Accounts</h3>
+          <strong>{{ users|length }}</strong>
+          <p>All registered users currently stored in the platform.</p>
+        </article>
+        <article class="stat-card">
+          <span><i class="fas fa-user-shield"></i></span>
+          <h3>Admin Accounts</h3>
+          <strong>{{ users | selectattr('role', 'equalto', 'admin') | list | length }}</strong>
+          <p>Accounts with full admin permissions.</p>
+        </article>
+        <article class="stat-card">
+          <span><i class="fas fa-truck"></i></span>
+          <h3>Driver Accounts</h3>
+          <strong>{{ users | selectattr('role', 'equalto', 'driver') | list | length }}</strong>
+          <p>Accounts assigned to delivery operations.</p>
+        </article>
+      </div>
+
+      <section class="directory-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>User Directory</h2>
+            <p>Manage roles and remove accounts directly from the directory.</p>
+          </div>
+          <div class="directory-count">
+            <i class="fas fa-list"></i>
+            <span>{{ users|length }} users</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in users %}
+              <tr>
+                <td class="user-id">#{{ user.user_id }}</td>
+                <td>
+                  <div class="user-name">
+                    <span class="user-avatar">{{ (user.user_name or 'U')[:1]|upper }}</span>
+                    <strong>{{ user.user_name }}</strong>
+                  </div>
+                </td>
+                <td class="user-email">{{ user.user_email }}</td>
+                <td>
+                  <span class="role-badge {{ user.role }}">{{ user.role }}</span>
+                </td>
+                <td class="action-cell">
+                  <form action="{{ url_for('admin_user') }}" method="post">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="user_id" value="{{ user.user_id }}">
+                    <button type="submit" class="delete-btn">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="admin-form-grid">
+        <section class="admin-form-card">
+          <h2>Change User Role</h2>
+          <p>Promote, reassign, or restrict access using the same user list already in the system.</p>
+          <form action="{{ url_for('admin_user') }}" method="post">
+            <input type="hidden" name="action" value="update_role">
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="user_id">Select User</label>
+                <select name="user_id" id="user_id" required>
+                  <option value="">Select User</option>
+                  {% for user in users %}
+                  <option value="{{ user.user_id }}">{{ user.user_name }} ({{ user.user_email }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-field full">
+                <label for="role">New Role</label>
+                <select name="role" id="role" required>
+                  <option value="user">User</option>
+                  <option value="driver">Driver</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="submit-btn">Update Role</button>
+          </form>
+        </section>
+
+        <section class="admin-form-card">
+          <h2>Add User</h2>
+          <p>Create a new account with login details, contact information, and an initial role.</p>
+          <form action="{{ url_for('admin_user') }}" method="post">
+            <input type="hidden" name="action" value="add">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Username" required>
+              </div>
+              <div class="form-field">
+                <label for="contact">Contact</label>
+                <input type="text" id="contact" name="contact" placeholder="Contact" required>
+              </div>
+              <div class="form-field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Email" required>
+              </div>
+              <div class="form-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Password" required>
+              </div>
+              <div class="form-field full">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" placeholder="Address" required>
+              </div>
+              <div class="form-field full">
+                <label for="role_add">Role</label>
+                <select id="role_add" name="role">
+                  <option value="user">User</option>
+                  <option value="driver">Driver</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="submit-btn">Add User</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+</body>
+</html>

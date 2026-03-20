@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Order History | SmartPOS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='orderUpdate.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="history-page">
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+
+    <nav class="main-navigation" id="nav-menu">
+      {% if session.role == 'admin' %}
+        <a href="{{ url_for('admin') }}"><i class="fas fa-tachometer-alt"></i></a>
+        <a href="{{ url_for('admin_menu') }}"><i class="fas fa-store"></i></a>
+        <a href="{{ url_for('orderhistory') }}"><i class="fas fa-clipboard-list"></i></a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+      {% elif session.role == 'driver' %}
+        <a href="{{ url_for('driver') }}"><i class="fas fa-truck"></i></a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+      {% else %}
+        <a href="{{ url_for('home') }}"><i class="fas fa-home"></i></a>
+        <a href="{{ url_for('shop') }}"><i class="fas fa-store"></i></a>
+        <a href="{{ url_for('cart') }}"><i class="fas fa-shopping-cart"></i></a>
+        <a href="{{ url_for('orderhistory') }}"><i class="fas fa-clipboard-list"></i></a>
+        <a href="{{ url_for('profile') }}"><i class="fas fa-user"></i></a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+    <li class="{{ category }}">
+      {{ message }}
+      <button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endwith %}
+
+  <div id="confirmation-modal" class="history-confirm-modal">
+    <div class="history-confirm-box">
+      <p id="confirmation-message" class="history-confirm-message"></p>
+      <div class="history-confirm-actions">
+        <button id="confirm-yes" class="confirm-yes">Yes</button>
+        <button id="confirm-no" class="confirm-no">No</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="order-container">
+    {% if grouped_orders %}
+      <h2>{% if session.role == 'admin' %}All Orders{% else %}Order History{% endif %}</h2>
+      {% if session.role != 'admin' %}
+        <div class="remove-all-container">
+          <form action="{{ url_for('remove_all_orders') }}" method="post">
+            <button type="submit" class="btn-remove-all">Remove All Order History</button>
+          </form>
+        </div>
+      {% endif %}
+      {% for order_id, order_data in grouped_orders.items() %}
+        <div class="order-card">
+          <div class="order-header">
+            <h3>Order #{{ order_id }} for {{ order_data['summary'].user_name }} - {{ order_data['items'] | map(attribute='gadget_name') | join(', ') }} ({{ order_data['items'] | sum(attribute='quantity') }} item/s)</h3>
+            <p class="order-meta">Contact: {{ order_data['summary'].user_contact }} â€¢ Payment: {{ order_data['summary'].payment_method }}</p>
+          </div>
+          <p><strong>Address:</strong> {{ order_data['summary'].user_address }}</p>
+          <p><strong>Status:</strong> {{ order_data['summary'].status or 'Pending' }}</p>
+          <p><strong>Driver:</strong> {{ order_data['summary'].driver_name or 'Not assigned yet' }}</p>
+          {% if order_data['summary'].status_updated_at %}
+          <p><strong>Status Updated:</strong> {{ order_data['summary'].status_updated_at.strftime('%B %d, %Y %I:%M %p') }}</p>
+          {% endif %}
+          {% if order_data['summary'].delivery_confirmed %}
+          <p><strong>User Confirmation:</strong> Confirmed on {{ order_data['summary'].delivery_confirmed_at.strftime('%B %d, %Y %I:%M %p') }}</p>
+          {% endif %}
+
+          <h4>Items</h4>
+          <ul class="order-list">
+            {% for item in order_data['items'] %}
+            <li>
+              <span class="item-left">
+                <span class="order-item-cell">
+                  <img src="{{ url_for('static', filename='images/' + (item.image_url or 'default.jpg')) }}" alt="{{ item.gadget_name }}" class="order-item-image">
+                  <span>{{ item.gadget_name }} (x{{ item.quantity }})</span>
+                </span>
+              </span>
+              <span class="item-right">
+                &#8369;{{ "%.2f"|format(item.total or 0) }}
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+          <p><strong>Subtotal:</strong> &#8369;{{ "%.2f"|format(order_data['summary'].sub_total) }}</p>
+          <p><strong>Delivery Fee:</strong> &#8369;{{ "%.2f"|format(order_data['summary'].delivery_fee) }}</p>
+          <p class="order-total">
+            <strong>Total:</strong> &#8369;{{ "%.2f"|format(order_data['summary'].total_price) }}
+            {% if session.role != 'admin' %}
+              <form action="{{ url_for('remove_order', order_id=order_id) }}" method="post" class="remove-form">
+                <button type="submit" class="btn-remove">Remove Order</button>
+              </form>
+            {% endif %}
+          </p>
+          {% if session.role != 'admin' and session.role != 'driver' and order_data['summary'].status == 'delivered' and not order_data['summary'].delivery_confirmed %}
+          <form action="{{ url_for('confirm_delivery', order_id=order_id) }}" method="post" class="confirm-delivery-form">
+            <button type="submit" class="btn-remove-all">Confirm Delivery</button>
+          </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <h2>No orders found.</h2>
+    {% endif %}
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('confirmation-modal');
+      const message = document.getElementById('confirmation-message');
+      const yesBtn = document.getElementById('confirm-yes');
+      const noBtn = document.getElementById('confirm-no');
+      let currentForm = null;
+
+      function showModal(msg, form) {
+        message.textContent = msg;
+        currentForm = form;
+        modal.style.display = 'flex';
+      }
+
+      noBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+        currentForm = null;
+      });
+
+      yesBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+        if (currentForm) {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', currentForm.action, true);
+          xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+              window.location.reload();
+            } else if (xhr.readyState === 4) {
+              alert('Error removing orders. Please try again.');
+            }
+          };
+          const formData = new FormData(currentForm);
+          xhr.send(new URLSearchParams(formData));
+          currentForm = null;
+        }
+      });
+
+      const removeAllForm = document.querySelector('.remove-all-container form');
+      if (removeAllForm) {
+        removeAllForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          showModal('Are you sure you want to remove all order history?', this);
+        });
+      }
+
+      const removeOrderForms = document.querySelectorAll('.remove-form');
+      removeOrderForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          showModal('Are you sure you want to remove this order from history?', this);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

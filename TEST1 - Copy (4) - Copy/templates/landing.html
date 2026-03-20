@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}">
+  <meta charset="UTF-8">
+  <title>Landing Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+
+    <nav class="main-navigation" id="nav-menu">
+  <a href="{{ url_for('about') }}" class="about-link">About Us</a>
+  <a href="{{ url_for('contact') }}">Contact</a>
+      <a href="{{ url_for('signin') }}" class="sign-in-link">Sign In</a>
+    </nav>
+  </header>
+
+  <main class="landing-page">
+    <section class="welcome-section">
+      <img class="welcome-bg-image" src="{{ url_for('static', filename='images/Background.jpg') }}" alt="" aria-hidden="true">
+      <div class="welcome-text">
+        <h1>Welcome to <span class="brand-highlight">SmartPOS!</span>:find great deals, and enjoy shopping with us!</h1>
+        <p>Your trusted platform for growth, innovation, and success.</p>
+      </div>
+    </section>
+
+    <section class="platform-features">
+      <div class="feature-card">
+        <h3>Fast</h3>
+        <p>Enjoy lightning-fast performance across all devices.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Secure</h3>
+        <p>We prioritize your privacy with enterprise-grade security.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Reliable</h3>
+        <p>Access our platform anytime, anywhere without interruption.</p>
+      </div>
+    </section>
+
+    <section class="call-to-action">
+      <h2>Start your journey with us today</h2>
+      <a href="{{ url_for('signup') }}" class="create-account-button">Create Account</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+
+
+</body>
+</html>
+
+
+
+
+
+

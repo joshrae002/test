@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+
+    <nav class="main-navigation" id="nav-menu">
+      <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i></a>
+<a href="{{ url_for('admin_user') }}"><i class="fas fa-user"></i></a>
+      <a href="{{ url_for('admin_menu') }}"><i class="fas fa-store"></i></a>
+      <a href="{{ url_for('admin_orders') }}"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-line"></i></a>
+      <a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    </nav>
+  </header>
+
+  <section class="welcome-section">
+    <img class="welcome-bg-image" src="{{ url_for('static', filename='images/Background.jpg') }}" alt="" aria-hidden="true">
+    <div class="welcome-text">
+      <h1>Welcome, {{ username }}!</h1>
+      <p>Manage your food delivery system from here.</p>
+    </div>
+  </section>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+    <li class="{{ category }}">{{ message }}<button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endwith %}
+
+  <section class="why-choose-us">
+    <h2>Admin Actions</h2>
+    <div class="service-features">
+      <div class="feature-item">
+        <h3>Manage Menu</h3>
+        <p>Add, edit, or remove gadgets from the menu.</p>
+        <a href="{{ url_for('admin_menu') }}" class="order-button">Go to Menu Management</a>
+      </div>
+      <div class="feature-item">
+        <h3>View Orders</h3>
+        <p>Check all customer orders and their status.</p>
+        <a href="{{ url_for('admin_orders') }}" class="order-button">View Orders</a>
+      </div>
+      <div class="feature-item">
+        <h3>Analytics</h3>
+        <p>View sales reports and analytics.</p>
+        <a href="#" class="order-button">Coming Soon</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+
+
+</body>
+</html>
+
+
+
+
+
+

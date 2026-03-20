@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>View Orders | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='orderUpdate.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  {% set messages = get_flashed_messages(with_categories=true) %}
+  {% set show_popup = false %}
+  {% for category, message in messages %}
+    {% if category == 'success' and message == 'Driver assigned successfully!' %}
+      {% set show_popup = true %}
+    {% endif %}
+  {% endfor %}
+
+  <div class="popup-modal {% if show_popup %}show{% endif %}">
+    <div class="popup-content">
+      <p>Driver assigned successfully!</p>
+      <a href="{{ url_for('admin_orders') }}" class="popup-close">OK</a>
+    </div>
+  </div>
+
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+    <nav class="main-navigation" id="nav-menu">
+      <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i></a>
+      <a href="{{ url_for('admin_user') }}"><i class="fas fa-user"></i></a>
+      <a href="{{ url_for('admin_menu') }}"><i class="fas fa-store"></i></a>
+      <a href="{{ url_for('admin_orders') }}"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-line"></i></a>
+      <a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    </nav>
+  </header>
+
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+    <li class="{{ category }}">{{ message }}<button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <main class="order-container">
+    {% if grouped_orders %}
+      <h2>All Orders</h2>
+      {% for order_id, order in grouped_orders.items() %}
+        <div class="order-card">
+          <div class="order-header">
+            <h3>Order #{{ order_id }} for {{ order['summary']['user_name'] }}</h3>
+            <p class="order-meta">Contact: {{ order['summary']['user_contact'] }} • Payment: {{ order['summary']['payment_method'] }} • Status: {{ order['summary']['status'] }}</p>
+          </div>
+          <p><strong>Address:</strong> {{ order['summary']['user_address'] }}</p>
+          <p><strong>Driver:</strong> {{ order['summary']['driver_name'] or 'Not assigned yet' }}</p>
+          {% if order['summary']['status_updated_at'] %}
+          <p><strong>Status Updated:</strong> {{ order['summary']['status_updated_at'].strftime('%B %d, %Y %I:%M %p') }}</p>
+          {% endif %}
+          <h4>Items</h4>
+          <ul class="order-list">
+            {% for item in order['items'] %}
+            <li>
+              <span class="order-item-cell">
+                <img src="{{ url_for('static', filename='images/' + (item['image_url'] or 'default.jpg')) }}" alt="{{ item['gadget_name'] }}" class="order-item-image">
+                <span class="item-left">{{ item['gadget_name'] }} (x{{ item['quantity'] }})</span>
+              </span>
+              <span class="item-right">₱{{ "%.2f"|format(item['total']) }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          <p><strong>Subtotal:</strong> ₱{{ "%.2f"|format(order['summary']['sub_total']) }}</p>
+          <p><strong>Delivery Fee:</strong> ₱{{ "%.2f"|format(order['summary']['delivery_fee']) }}</p>
+          <p class="order-total"><strong>Total:</strong> ₱{{ "%.2f"|format(order['summary']['total_price']) }}</p>
+          <form action="{{ url_for('assign_driver', order_id=order_id) }}" method="post" class="assign-driver-form">
+            <select name="driver_id">
+              <option value="">Select Driver</option>
+              {% for driver in drivers %}
+              <option value="{{ driver.user_id }}" {% if order['summary']['driver_id'] == driver.user_id %}selected{% endif %}>{{ driver.user_name }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="assign-driver-btn">Assign Driver</button>
+          </form>
+
+        </div>
+      {% endfor %}
+    {% else %}
+      <h2>No orders found.</h2>
+    {% endif %}
+  </main>
+</body>
+</html>
+
+
+
+
+
+

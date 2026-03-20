@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>Driver Dashboard | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+
+    <nav class="main-navigation" id="nav-menu">
+      <a href="{{ url_for('driver') }}"><i class="fas fa-truck"></i></a>
+      <a href="{{ url_for('driver_orders') }}"><i class="fas fa-box"></i></a>
+      <a href="{{ url_for('driver_history') }}"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+    <li class="{{ category }}">{{ message }}<button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endwith %}
+
+  <section class="welcome-section">
+    <img class="welcome-bg-image" src="{{ url_for('static', filename='images/Background.jpg') }}" alt="" aria-hidden="true">
+    <div class="welcome-text">
+      <h1>Welcome, {{ username }}!</h1>
+      <p>Manage your deliveries from here.</p>
+    </div>
+  </section>
+
+  <section class="why-choose-us">
+    <h2>Driver Actions</h2>
+    <div class="service-features">
+      <div class="feature-item">
+        <h3>Assigned Orders</h3>
+        <p>View and update the status of your assigned deliveries.</p>
+        <a href="{{ url_for('driver_orders') }}" class="order-button">View Orders</a>
+      </div>
+      <div class="feature-item">
+        <h3>Delivery History</h3>
+        <p>Check your past deliveries and orders.</p>
+        <a href="{{ url_for('driver_history') }}" class="order-button">View History</a>
+      </div>
+      <div class="feature-item">
+        <h3>Profile</h3>
+        <p>Check your driver profile information.</p>
+        <a href="{{ url_for('profile') }}" class="order-button">Go to Profile</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+
+
+
+
+
+

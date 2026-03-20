@@ -1,0 +1,263 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f5f7fa;
+  color: #333;
+  line-height: 1.6;
+  padding-bottom: 60px;
+  font-size: 16px;
+}
+
+
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+}
+
+
+@media (min-width: 1200px) {
+  body {
+    font-size: 18px;
+  }
+}
+
+.header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  gap: 16px;
+}
+
+img.brand-logo {
+  height: 60px;
+  width: auto;
+}
+
+.main-navigation a {
+  margin-left: 0;
+  text-decoration: none;
+  color: #333;
+  font-weight: 600;
+  transition: 0.3s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #f7faf7;
+  border: 1px solid #dbe8de;
+  flex-shrink: 0;
+}
+
+.main-navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.main-navigation a:hover {
+  color: #F2613F;
+  border-color:#F2613F;
+  background: #eef8f0;
+}
+.main-navigation a i {
+  font-size: 20px;
+  margin-right: 0;
+  color: inherit;
+}
+
+
+@media (max-width: 768px) {
+  .header-bar {
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    justify-content: center;
+  }
+  .main-navigation a {
+    margin: 0;
+    font-size: 14px;
+    width: 42px;
+    height: 42px;
+  }
+  .main-navigation a i {
+    font-size: 20px;
+    margin-right: 0;
+  }
+  .profile-page {
+    padding: 30px 15px;
+  }
+  .profile-section {
+    padding: 20px;
+  }
+  .profile-section h2 {
+    font-size: 1.5rem;
+  }
+  .profile-info {
+    gap: 15px;
+  }
+  .info-item {
+    padding: 12px 15px;
+  }
+  .info-item i {
+    font-size: 1.2rem;
+    margin-right: 12px;
+  }
+  .info-item span {
+    font-size: 0.9rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .header-bar {
+    padding: 10px 15px;
+  }
+  img.brand-logo {
+    height: 30px;
+  }
+  .main-navigation a {
+    margin: 6px 10px;
+    font-size: 12px;
+    width: 38px;
+    height: 38px;
+  }
+  .main-navigation a i {
+    font-size: 16px;
+    margin-right: 0;
+  }
+  .profile-page {
+    padding: 20px 10px;
+  }
+  .profile-section {
+    padding: 15px;
+  }
+  .profile-section h2 {
+    font-size: 1.2rem;
+  }
+  .profile-info {
+    gap: 10px;
+  }
+  .info-item {
+    padding: 10px 12px;
+  }
+  .info-item i {
+    font-size: 1rem;
+    margin-right: 10px;
+  }
+  .info-item span {
+    font-size: 0.8rem;
+  }
+  .site-footer {
+    padding: 10px;
+    font-size: 0.8rem;
+  }
+}
+
+.site-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-top: 1px solid #eeeeee;
+  padding: 15px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #555555;
+}
+
+.profile-page {
+  padding: 50px 20px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.profile-section {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  padding: 30px;
+  text-align: center;
+  position: relative;
+}
+
+.profile-section h2 {
+  margin-bottom: 30px;
+  color:#03346E;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.info-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.info-item i {
+  font-size: 1.5rem;
+  color:#03346E;
+  margin-right: 15px;
+  width: 30px;
+  text-align: center;
+}
+
+.info-item span {
+  font-size: 1rem;
+  color: #333;
+  text-align: left;
+}
+
+.info-item strong {
+  color:#03346E;
+}
+
+@media (max-width: 768px) {
+  .main-navigation {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-page {
+    padding-bottom: 30px;
+  }
+
+  .profile-section {
+    border-radius: 10px;
+  }
+
+  .info-item {
+    align-items: flex-start;
+  }
+
+  .info-item span {
+    word-break: break-word;
+  }
+}
+
+
+

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}" />
+  <meta charset="UTF-8" />
+  <title>Admin Sale Track | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin_sale_track.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+    <nav class="main-navigation" id="nav-menu">
+      <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt"></i></a>
+      <a href="{{ url_for('admin_user') }}"><i class="fas fa-user"></i></a>
+      <a href="{{ url_for('admin_menu') }}"><i class="fas fa-store"></i></a>
+      <a href="{{ url_for('admin_orders') }}"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('admin_reports') }}"><i class="fas fa-chart-line"></i></a>
+      <a href="{{ url_for('admin_settings') }}" class="active"><i class="fas fa-cog"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    </nav>
+  </header>
+
+  <main class="dashboard-shell">
+    <div class="dashboard-wrap">
+      <section class="hero-panel">
+        <h1>Admin Sale Track</h1>
+        <p>Monitor confirmed sales performance and keep an eye on urgent stock issues before they affect incoming orders.</p>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <p class="stat-label">Weekly Sales</p>
+          <p class="stat-value">PHP {{ "%.2f"|format(weekly_sales) }}</p>
+          <p class="stat-note">Confirmed sales since {{ week_start.strftime('%B %d, %Y') }}</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Monthly Sales</p>
+          <p class="stat-value">PHP {{ "%.2f"|format(monthly_sales) }}</p>
+          <p class="stat-note">Confirmed sales since {{ month_start.strftime('%B %d, %Y') }}</p>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel-card">
+          <h2 class="panel-title">Most Bought Item</h2>
+          {% if top_item %}
+          <div class="top-item">
+            <img src="{{ url_for('static', filename='images/' + (top_item.image_url or 'default.jpg')) }}" alt="{{ top_item.gadget_name }}">
+            <div>
+              <h3>{{ top_item.gadget_name }}</h3>
+              <p><strong>Total Units Sold:</strong> {{ top_item.total_quantity }}</p>
+              <p>This item currently leads all confirmed purchases in the shop.</p>
+            </div>
+          </div>
+          {% else %}
+          <p class="empty-state">No confirmed sales yet, so there is no top-selling item to show right now.</p>
+          {% endif %}
+        </article>
+
+        <section class="alert-section">
+          <article class="alert-box unavailable">
+            <h3><i class="fas fa-circle-exclamation"></i> Unavailable Stock</h3>
+            {% if unavailable_items %}
+            <div class="stock-list">
+              {% for item in unavailable_items %}
+              <div class="stock-item">
+                <img src="{{ url_for('static', filename='images/' + (item.image_url or 'default.jpg')) }}" alt="{{ item.gadget_name }}">
+                <div>
+                  <strong>{{ item.gadget_name }}</strong>
+                  <span>{{ item.category }} category</span>
+                </div>
+                <div class="stock-count">Out of stock</div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-state">No unavailable items at the moment.</p>
+            {% endif %}
+          </article>
+
+          <article class="alert-box low-stock">
+            <h3><i class="fas fa-triangle-exclamation"></i> Very Low Stock</h3>
+            {% if low_stock_items %}
+            <div class="stock-list">
+              {% for item in low_stock_items %}
+              <div class="stock-item">
+                <img src="{{ url_for('static', filename='images/' + (item.image_url or 'default.jpg')) }}" alt="{{ item.gadget_name }}">
+                <div>
+                  <strong>{{ item.gadget_name }}</strong>
+                  <span>{{ item.category }} category</span>
+                </div>
+                <div class="stock-count">{{ item.gadget_stocks }} left</div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-state">No items are currently in the 1 to 3 stock warning range.</p>
+            {% endif %}
+          </article>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+</body>
+</html>

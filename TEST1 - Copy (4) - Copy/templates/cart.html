@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}">
+  <meta charset="UTF-8">
+  <title>Cart | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='orders.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<header class="header-bar">
+  <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+
+  <nav class="main-navigation" id="nav-menu">
+    {% if session.role == 'admin' %}
+      <a href="{{ url_for('admin') }}"><i class="fas fa-tachometer-alt"></i></a>
+      <a href="{{ url_for('admin_menu') }}"><i class="fas fa-store"></i></a>
+      <a href="{{ url_for('orderhistory') }}"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    {% elif session.role == 'driver' %}
+      <a href="{{ url_for('driver') }}"><i class="fas fa-truck"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    {% else %}
+      <a href="{{ url_for('home') }}"><i class="fas fa-home"></i></a>
+      <a href="{{ url_for('shop') }}"><i class="fas fa-store"></i></a>
+      <a href="{{ url_for('cart') }}"><i class="fas fa-shopping-cart"></i></a>
+      <a href="{{ url_for('orderhistory') }}"><i class="fas fa-clipboard-list"></i></a>
+      <a href="{{ url_for('profile') }}"><i class="fas fa-user"></i></a>
+      <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i></a>
+    {% endif %}
+  </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<ul class="flashes" id="flash-messages">
+  {% for category, message in messages %}
+  <li class="{{ category }}">{{ message }}<button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endwith %}
+
+<section class="orders">
+  <h2>Your Cart</h2>
+
+  {% if orders %}
+  <form action="{{ url_for('confirm_purchase') }}" method="post" id="order-form">
+  <table class="orders-table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Price</th>
+        <th class="quantity-header">Quantity</th>
+        <th>Subtotal</th>
+        <th>Action</th>
+        <th>Select</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td>
+          <div class="order-item-cell">
+            <img src="{{ url_for('static', filename='images/' + (order.image_url or 'default.jpg')) }}" alt="{{ order.gadget_name }}" class="order-item-image">
+            <span>{{ order.gadget_name }}</span>
+          </div>
+        </td>
+        <td>&#8369;{{ "%.2f"|format(order.price) }}</td>
+        <td>
+          <div class="quantity-controls compact">
+            <button type="submit" formmethod="post" formaction="{{ url_for('update_quantity', gadget_id=order.gadget_id) }}" name="action" value="decrease" class="quantity-button">-</button>
+            <span>{{ order.quantity }}</span>
+            <button type="submit" formmethod="post" formaction="{{ url_for('update_quantity', gadget_id=order.gadget_id) }}" name="action" value="increase" class="quantity-button">+</button>
+          </div>
+        </td>
+        <td>&#8369;{{ "%.2f"|format(order.price * order.quantity) }}</td>
+        <td>
+          <button type="submit" formmethod="post" formaction="{{ url_for('remove_from_cart', gadget_id=order.gadget_id) }}" class="remove-item-btn">Remove</button>
+        </td>
+        <td><input type="checkbox" name="selected_gadgets" value="{{ order.gadget_id }}" checked></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="checkout-box">
+    <div class="selected-items">
+      <ul id="selected-items-list" class="no-bullets">
+        <li>Total Quantity: {% set qty=0 %}{% for o in orders %}{% set qty = qty + o.quantity %}{% endfor %}{{ qty }}</li>
+      </ul>
+    </div>
+    <div id="subtotal-box" class="subtotal-box">Subtotal: &#8369;{{ "%.2f"|format(total) }}</div>
+    <div class="delivery-box">Delivery Fee: &#8369;50.00</div>
+    <div id="total-box" class="total-box">Total: &#8369;{{ "%.2f"|format(total + 50) }}</div>
+    <button type="button" class="btn-buy buy-now-btn" id="buy-now-btn" onclick="showModal()">Buy Now</button>
+  </div>
+  </form>
+  {% else %}
+    <p class="empty">No items in your order.</p>
+  {% endif %}
+
+  <div id="checkout-modal" class="checkout-modal modal-overlay">
+    <div class="modal">
+      <div class="modal-content">
+        <h2>Confirm Purchase</h2>
+        <form action="{{ url_for('confirm_purchase') }}" method="post" id="confirm-form">
+          <div class="user-details-top-left">
+            <div class="user-detail-row">
+              <label for="name" class="user-detail-label name">Name:</label>
+              <input type="text" id="name" name="name" value="{{ user.user_name }}" required class="user-detail-input">
+            </div>
+            <div class="user-detail-row">
+              <label for="contact" class="user-detail-label">Contact:</label>
+              <input type="text" id="contact" name="contact" value="{{ user.user_contact }}" required class="user-detail-input">
+            </div>
+            <div class="user-detail-row">
+              <label for="address" class="user-detail-label">Address:</label>
+              <input type="text" id="address" name="address" value="{{ user.user_address }}" required class="user-detail-input">
+            </div>
+          </div>
+          <div class="order-summary-centered">
+            <h3>Order Summary</h3>
+            <div id="order-summary-details"></div>
+            <p id="summary-total">Total: &#8369;{{ "%.2f"|format(total + 50) }}</p>
+          </div>
+          {% for order in orders %}
+          <input type="hidden" name="selected_gadgets" value="{{ order.gadget_id }}">
+          {% endfor %}
+          <div class="payment-method">
+            <label for="payment_method">Payment Method:</label>
+            <select name="payment_method" id="payment_method">
+              <option value="COD">Cash on Delivery</option>
+              <option value="Online">Online Payment</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="submit" class="btn-confirm">Confirm Purchase</button>
+            <button type="button" class="btn-cancel" onclick="hideModal()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var pesoSign = String.fromCharCode(8369);
+
+    function updateTotals() {
+      var checkboxes = document.querySelectorAll('input[name="selected_gadgets"]:checked');
+      var subtotal = 0;
+      var totalQty = 0;
+      checkboxes.forEach(function(checkbox) {
+        var row = checkbox.closest('tr');
+        var price = parseFloat(row.cells[1].textContent.replace(/[^\d.]/g, ''));
+        var quantity = parseInt(row.cells[2].querySelector('span').textContent);
+        subtotal += price * quantity;
+        totalQty += quantity;
+      });
+      var deliveryFee = 50.00;
+      var total = subtotal + deliveryFee;
+      document.getElementById('subtotal-box').textContent = 'Subtotal: ' + pesoSign + subtotal.toFixed(2);
+      document.getElementById('total-box').textContent = 'Total: ' + pesoSign + total.toFixed(2);
+      document.getElementById('selected-items-list').querySelector('li').textContent = 'Total Quantity: ' + totalQty;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      var checkboxes = document.querySelectorAll('input[name="selected_gadgets"]');
+      checkboxes.forEach(function(checkbox) {
+        checkbox.addEventListener('change', updateTotals);
+      });
+      updateTotals();
+    });
+
+    function showModal() {
+      var checkboxes = document.querySelectorAll('input[name="selected_gadgets"]:checked');
+      if (checkboxes.length === 0) {
+        alert('Please select at least one item to proceed.');
+        return;
+      }
+      var subtotal = 0;
+      var summaryDetails = document.getElementById('order-summary-details');
+      summaryDetails.innerHTML = '';
+
+      checkboxes.forEach(function(checkbox) {
+        var row = checkbox.closest('tr');
+        var gadgetName = row.cells[0].textContent;
+        var price = parseFloat(row.cells[1].textContent.replace(/[^\d.]/g, ''));
+        var quantity = parseInt(row.cells[2].querySelector('span').textContent);
+        var itemSubtotal = price * quantity;
+        subtotal += itemSubtotal;
+
+        var itemDiv = document.createElement('div');
+        itemDiv.className = 'summary-line';
+        itemDiv.innerHTML = '<span>' + gadgetName + ' (x' + quantity + ')</span><span>' + pesoSign + itemSubtotal.toFixed(2) + '</span>';
+        summaryDetails.appendChild(itemDiv);
+      });
+
+      var deliveryFee = 50.00;
+      var total = subtotal + deliveryFee;
+
+      var subtotalDiv = document.createElement('div');
+      subtotalDiv.className = 'summary-line';
+      subtotalDiv.innerHTML = '<span>Subtotal:</span><span>' + pesoSign + subtotal.toFixed(2) + '</span>';
+      summaryDetails.appendChild(subtotalDiv);
+
+      var deliveryDiv = document.createElement('div');
+      deliveryDiv.className = 'summary-line';
+      deliveryDiv.innerHTML = '<span>Delivery Fee:</span><span>' + pesoSign + deliveryFee.toFixed(2) + '</span>';
+      summaryDetails.appendChild(deliveryDiv);
+
+      document.getElementById('summary-total').textContent = 'Total: ' + pesoSign + total.toFixed(2);
+
+      var confirmForm = document.getElementById('confirm-form');
+      var existingHiddens = confirmForm.querySelectorAll('input[name="selected_gadgets"]');
+      existingHiddens.forEach(function(input) {
+        input.remove();
+      });
+      checkboxes.forEach(function(checkbox) {
+        var hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'selected_gadgets';
+        hiddenInput.value = checkbox.value;
+        confirmForm.appendChild(hiddenInput);
+      });
+
+      var modal = document.getElementById('checkout-modal');
+      modal.style.display = 'block';
+      setTimeout(function() {
+        modal.style.opacity = '1';
+        modal.querySelector('.modal').style.opacity = '1';
+        modal.querySelector('.modal').style.pointerEvents = 'auto';
+        modal.querySelector('.modal').style.transform = 'translate(-50%, -50%) scale(1)';
+      }, 10);
+    }
+
+    function hideModal() {
+      var modal = document.getElementById('checkout-modal');
+      modal.style.opacity = '0';
+      modal.querySelector('.modal').style.opacity = '0';
+      modal.querySelector('.modal').style.pointerEvents = 'none';
+      modal.querySelector('.modal').style.transform = 'translate(-50%, -50%) scale(0.8)';
+      setTimeout(function() {
+        modal.style.display = 'none';
+      }, 300);
+    }
+  </script>
+</section>
+
+</body>
+</html>
+
+

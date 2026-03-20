@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/mar.png') }}">
+  <meta charset="UTF-8">
+  <title>About Us | SmartPOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='about.css') }}">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="about-page">
+  <header class="header-bar">
+    <img src="{{ url_for('static', filename='images/mar.png') }}" alt="SmartPOS Logo" class="brand-logo">
+    <nav class="main-navigation" id="nav-menu">
+      {% if session.role %}
+        <a href="{{ url_for('home') }}">Home</a>
+      {% else %}
+        
+        <a href="{{ url_for('landing') }}">Home</a>
+      {% endif %}
+      <a href="{{ url_for('about') }}">About Us</a>
+      <a href="{{ url_for('contact') }}">Contact</a>
+      {% if session.role %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('signin') }}">Sign In</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="landing-page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="about-flash-overlay" role="dialog" aria-modal="true">
+      <div class="about-flash-box {{ messages[0][0] }}">
+        <p class="about-flash-message">Message sent. We will get back to you shortly.</p>
+        <form action="{{ url_for('about') }}" method="get">
+          <button type="submit" class="about-close-btn">Close</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+    <section class="welcome-section">
+      <img class="welcome-bg-image" src="{{ url_for('static', filename='images/Background.jpg') }}" alt="" aria-hidden="true">
+      <div class="welcome-text">
+        <h1>About Us</h1>
+        <p>We are <span class="about-brand-highlight">SmartPOS</span>: Your source for the latest gadgets and smart tech, ready to deliver.</p>
+
+        
+        <div class="team-gallery" aria-label="Team gallery">
+          <figure class="team-card">
+            <h3 class="team-name">John Deniel Cruz</h3>
+            <div class="team-frame"><img src={{ url_for('static', filename='images/Deniel.jpg') }} alt="John Deniel Cruz"></div>
+            <figcaption class="team-role">Core</figcaption>
+          </figure>
+          <figure class="team-card">
+            <h3 class="team-name">JP Toledo</h3>
+            <div class="team-frame"><img src={{ url_for('static', filename='images/JP.jpg') }} alt="JP Toledo"></div>
+            <figcaption class="team-role">Roam</figcaption>
+          </figure>
+          <figure class="team-card">
+            <h3 class="team-name">Joshrae Lacunsay</h3>
+            <div class="team-frame"><img src={{ url_for('static', filename='images/Joshrae.jpg') }} alt="Joshrae Lacunsay"></div>
+            <figcaption class="team-role">Mage</figcaption>
+          </figure>
+          <figure class="team-card">
+            <h3 class="team-name">Ezekiel Manuel</h3>
+            <div class="team-frame"><img src={{ url_for('static', filename='images/Ezekiel.jpg') }}   alt="Ezekiel Manuel"></div>
+            <figcaption class="team-role">Exp</figcaption>
+          </figure>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 SmartPOS. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+
+
+
+
+
